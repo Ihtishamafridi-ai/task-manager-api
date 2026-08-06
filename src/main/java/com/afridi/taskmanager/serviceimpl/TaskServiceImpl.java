@@ -1,35 +1,32 @@
 package com.afridi.taskmanager.serviceimpl;
 
+import com.afridi.taskmanager.repository.TaskRepo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import com.afridi.taskmanager.model.Task;
 import com.afridi.taskmanager.service.TaskService;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class TaskServiceImpl implements TaskService {
 
-    private final List<Task> tasks = new ArrayList<>();
-    private Long idCounter = 1L;
+    private final TaskRepo taskRepo;
 
     @Override
     public Task createTask(Task task) {
-        task.setId(idCounter++);
-        tasks.add(task);
-        return task;
+        return taskRepo.save(task);
     }
 
     @Override
     public List<Task> getAllTasks() {
-        return tasks;
+        return taskRepo.findAll();
     }
 
     @Override
     public Task getTaskById(Long id) {
-        return tasks.stream()
-                .filter(task -> task.getId().equals(id))
-                .findFirst()
+        return taskRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
     }
 
@@ -42,13 +39,13 @@ public class TaskServiceImpl implements TaskService {
         existingTask.setDescription(updatedTask.getDescription());
         existingTask.setCompleted(updatedTask.isCompleted());
 
-        return existingTask;
+        return taskRepo.save(existingTask);
     }
 
     @Override
     public void deleteTask(Long id) {
 
         Task task = getTaskById(id);
-        tasks.remove(task);
+        taskRepo.delete(task);
     }
 }
